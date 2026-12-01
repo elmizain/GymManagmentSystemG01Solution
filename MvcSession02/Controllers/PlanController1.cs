@@ -1,6 +1,9 @@
 ﻿using GymManagmentSystemG01.Contexts;
+using GymManagmentSystemG01.Entities;
 using GymManagmentSystemG01.Repositories.Classes;
 using GymManagmentSystemG01.Repositories.Interfaces;
+using GymManagmentSystemG01.Services.Interfaces;
+using GymManagmentSystemG01.ViewModels.Plans;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -8,65 +11,41 @@ namespace GymManagmentSystemG01.Controllers
 {
     public class PlanController1 : Controller
     {
-        private IPlanRepository _planRepository;
-        private readonly IMemberShipRepository _memberShipRepository;
+        private readonly IPlanService _planService;
 
         //DI
-        public PlanController(IPlanRepository planRepository, IMemberShipRepository memberShipRepository)
+        public PlanController(IPlanService planService)
         {
-            _planRepository = planRepository;
-            _membershipRepository = memberShipRepository;
+            _planService = planService;
         }
 
         public async Task<IActionResult> Index()
         {
-            var Plans = await planRepository.GetAllAsync();
-            //ViewData["Mahmoud"] = "Mahmoud at Route :)";
-            //ViewBag.Age = 30;
-            return View(Plans);
+            var planViewModels = await _planService.GetAlPlansAsync();
+            return View(PlanViewModels);
         }
         [HttpGet]
         public async Task<IActionResult> Edit(int id, CancellationToken ct)
         {
-            var plan = await _planRepository.GetPlanByIdAsync(id);
+            var plan = await _planService.GetPlanViewModelAsync(id);
 
-            if (plan is null || !plan.IsActive)
+            if (plan is null )
             {
-                TempData["ErrorMessage"] = "This plan cant be Edited";
-                return RedirectToAction(nameof(Index));
-            }
-            var hasCurrentMemberShipAsync = await _memberShipRepository.AnyAsync(m => m.PlanId == id && m.EndDate > DateTime.Now, ct);
-            if (hasCurrentMemberShipAsync)
-            {
-                TempData["ErrorMessage"] = "This plan has memberShips.";
+                TempData["ErrorMessage"] = " plan cant be Editable";
                 return RedirectToAction(nameof(Index));
             }
 
             return view(plan);
         }
-        public async Task<IActionResult> Edit([FromRoute] int id,Plan UpdatedPlan, CancellationToken ct)
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit([FromRoute] int id,UpdatePlanViewModel UpdatedPlan, CancellationToken ct)
         {
             if (!ModelState.IsValid) return View(UpdatedPlan);
+            
+            var result = await _planService.UpdatePlanAsync(id, UpdatedPlan, ct);
 
-            var plan = await _planRepository.GetPlanByIdAsync(id);
-
-            if (plan is null || !plan.IsActive)
-            {
-                TempData["ErrorMessage"] = "This plan cant be Edited";
-                return RedirectToAction(nameof(Index));
-            }
-            var hasCurrentMemberShipAsync = await _memberShipRepository.AnyAsync(m => m.PlanId == id && m.EndDate > DateTime.Now, ct);
-            if (hasCurrentMemberShipAsync)
-            {
-                TempData["ErrorMessage"] = "This plan has memberShips.";
-                return RedirectToAction(nameof(Index));
-            }
-            plan.DurationDays = UpdatedPlan.DurationDays;
-            plan.price = UpdatedPlan.Price;
-            plan.Description = UpdatedPlan.Description;
-
-            var result = await _planRepository.UpdateAsync(ct);
-            if(result == 0)
+            if(!Result)
             {
                 TempData["ErrorMessage"] = "Plan Failed To Update.";
                 return RedirectToAction(nameof(Index));
@@ -76,5 +55,16 @@ namespace GymManagmentSystemG01.Controllers
         }
 
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> ToggleStatus(int id, CancellationToken ct)
+        {
+            var result = await _planService.ToggleActivationAsync(id, ct);
+            if (result)
+                TempData["SuccessMessage"] = "Plan Status Changed";
+            else
+                TempData["ErrorMessage"] = "Failed to change Plan Status";
+            return RedirectToAction(nameof(Index));
+        }
     }
 } 

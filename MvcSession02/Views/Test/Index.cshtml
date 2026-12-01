@@ -1,48 +1,71 @@
-﻿@model int
-@addTagHelper * , Microsoft.AspNetCore.Mvc.TagHelpers
+﻿@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
 @{
+    // 1. C# code block
     string pageTitle = "Route Academy";
-    int age = 25;
-    List<int> number = new List<int>() { 1, 2, 3, 4, 5 };
+    int age = 22;
+    List<int> numbers = new List<int>() { 1, 2, 3, 4, 5 };
 }
 
-<h2>@model</h2>
-
+<!DOCTYPE html>
 <html>
-    <head>
-        <title>@pageTitle</title>
-    </head>
-    <body>
-        <h1>Welcome to Route</h1>
-        <h2>@pageTitle</h2>
-        <h2>@age</h2>
+<head>
+    <title>@pageTitle</title>
+</head>
+<body>
 
-        <p>@age + 1</p>
-         <p>@(age+1)</p>
-         @if(age >=18)
+    <!-- 2. Normal HTML -->
+    <h1>Welcome to Route</h1>
+
+    <!-- 3. Implicit Razor expression -->
+    <h2>@pageTitle</h2>
+    <p>Age: @age</p>
+
+    <!-- 4. Explicit Razor expression  -->
+    <p>Wrong: @age + 1</p>          @* prints: 22 + 1 *@
+    <p>Right: @(age + 1)</p>        @* prints: 23 *@
+
+    <!-- 5. If condition -->
+    @if (age >= 18)
+    {
+        <p>You are an adult.</p>
+    }
+    else
+    {
+        <p>You are under 18.</p>
+    }
+
+    <!-- 6. Loops: foreach -->
+    <ul>
+        @foreach (int n in numbers)
         {
-            <p>Adult</p>
+            <li>Number: @n</li>
         }
-        else
-        {
-            <p>Upder Age</p>
-        }
-        <url>
-            @foreach(int n in numbers)
-            {
-                <li>number: @n</li>
-            }
-        </url>
-        <a asp-contriller="Home" asp-action="Index">Test Link</a>
+    </ul>
+
+    <!-- 7. Tag Helpers -->
+    <h3>Tag Helpers</h3>
+
+    <!-- Anchor Tag Helper: generates href="/Home/Index" -->
+    <a asp-controller="Home" asp-action="Index">Home</a>
+
+    <!-- Route values: generates href="/Products/Details/5" -->
+    <a asp-controller="Products" asp-action="Details" asp-route-id="5">Product 5</a>
 
 
-        <a asp-contriller="Test" asp-action="mahmoud">Test Link</a>
+    <!-- Environment Tag Helper -->
+    <environment include="Development">
+        <p>Running in Development</p>
+    </environment>
 
+    <environment exclude="Development">
+        <p>Running in Production</p>
+    </environment>
 
-        <!--Html comment => render Browser-->
+    <!-- 8. HTML comment -->
+    <!-- This comment appears in the page source. -->
+    <!-- 9. Razor comment -->
+    @* This comment will not appear in the browser. *@
 
-
-        @*This is Razor comment hide from browser *@
-
-    </body>
+</body>
 </html>

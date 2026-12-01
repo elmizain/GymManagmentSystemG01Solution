@@ -1,13 +1,8 @@
-﻿@model IEnumerable<Plan>
+﻿@model IEnumerable<PlanViewModel>
 @{
     ViewData["Title"] = "Plans";
 
-    // var age = ViewBag.Age;//List => Select Options
-
-    // var Test = ViewData["Hamada"] + 1;
-
 }
-
 
 @if (TempData["SuccessMessage"] is not null || TempData["ErrorMessage"] is not null)
 {
