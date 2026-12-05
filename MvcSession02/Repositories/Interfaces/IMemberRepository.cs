@@ -1,12 +1,12 @@
-﻿using System.Data;
-using System.Linq.Expressions;
+﻿using GymManagmentSystemG01.Entities;
+sing System.Linq.Expressions;
 
 namespace GymManagmentSystemG01.Repositories.Interfaces
 {
-    public interface IMemberRepository
-    {
-        Task<IEnumerable<Member>> GetAllAsync(CancellationToken ct = default);
-        Task<Member?> FristOrDefaultAsync(Expression<Func<Member, bool>> predicate, bool tracking = false, CancellationToken ct = default);
+    public interface IMemberRepository:IGenericRepository<Member>
+    {   
         Task<Member?> GetMemberWithCurrentOrUpcomingMemberShipAsync(int memberId, DateTime now, CancellationToken ct = default);
+
+
     }
 }

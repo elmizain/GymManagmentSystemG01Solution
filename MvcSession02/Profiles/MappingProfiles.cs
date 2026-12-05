@@ -4,11 +4,12 @@ using GymManagmentSystemG01.ViewModels.Members;
 
 namespace GymManagmentSystemG01.Profiles
 {
-    public class MappingProfiles:Profile
+    public class MappingProfiles : Profile
     {
         public MappingProfiles()
         {
-            MapMember()
+            MapMember();
+            MapMemberShip();
         }
         private void MapMember()
         {
@@ -25,5 +26,35 @@ namespace GymManagmentSystemG01.Profiles
                      o => o.MapForm(s => s.MemberSubscriptions.Any()
                          ? s.MemberSubscriptions.Frist().EndDate.ToShortDateString() : null))
                 .ForMember(d => d.MemberShipStatus, o => o.Ignore());
+
+            CreateMap<CreateMemberViewModel, Member>()
+                .ForMember(dest => dest.Address, opt => opt.MapFrom(src => new Address()
+                {
+                    BuildingNumber = src.BuildingNumber,
+                    Street = src.Street,
+                    City = src.City
+                }));
+
+            CreateMap<Member, UpdateMemberViewModel>()
+               .ForMember(dest => dest.BuildingNumber, opt => opt.MapFrom(src => src.Address.BuildingNumber))
+               .ForMember(dest => dest.City, opt => opt.MapFrom(src => src.Address.City))
+               .ForMember(dest => dest.Street, opt => opt.MapFrom(src => src.Address.Street));
+
+            CreateMap<UpdateMemberViewModel, member>();
+            FromMember(dest => dest.Name, opt => opt.Ignore()).
+           AfterMap((src, dest) =>
+           {
+               dest.Address.BuildingNumber = src.BuildingNumber;
+               dest.Address.City = src.City;
+               dest.Address.Street = src.Street;
+               dest.UpdatedAt = DateTime.Now;
+           });
+        }
+
+        private void MapMemberShip()
+        {
+            CreateMap<MemberShip, MemberShipViewModel>()
+                .ForMember(dist =>dist.MemberName, opt => opt.MapFrom(src => src.Member.Name))
+                .ForMember(dist => dist.PlanName, opt => opt.MapFrom(src => src.Plan.Name));
         }
     }

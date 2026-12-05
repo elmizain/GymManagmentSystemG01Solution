@@ -6,16 +6,20 @@ using System.Linq.Expressions;
 
 namespace GymManagmentSystemG01.Repositories.Classes
 {
-    public class MemberShipRepository: IMemberShipRepository
+    public class MemberShipRepository:GenericRepository<MemberShip>, IMemberShipRepository
     {
         private readonly GymDbContext _dbContext;
-        public MemberShipRepository(GymDbContext dbContext)
+        public MemberShipRepository(GymDbContext dbContext):base(dbContext)
         {
             _dbContext = dbContext
         }
-        public Task<bool> AnyAsync(Expression<Func<MemberShip,bool>> predicate, CancellationToken ct = default)
+
+        public async Task<List<MemberShip>> GetMemberShipsWithMemberAndPlanAsync(Expression<Func<MemberShip, bool>>? predicate = null, CancellationToken ct = default)
         {
-            return await _dbContext.MemberShips.AnyAsync(predicate, ct);
+            IQueryable<MemberShip> query = _dbContext.MemberShips.AsNoTracking().Include(M => M.plan).Include(M => M.Member);
+
+            if (Predicate is not null) query = query.Where(predicate);
+            return await query.OrderBy(m => m.StartDate).ToListAsync(ct);
         }
     }
 }
