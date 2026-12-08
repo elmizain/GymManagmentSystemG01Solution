@@ -1,5 +1,5 @@
 ﻿using GymManagmentSystemG01.Entities;
-sing System.Linq.Expressions;
+using System.Linq.Expressions;
 
 namespace GymManagmentSystemG01.Repositories.Interfaces
 {
@@ -7,6 +7,6 @@ namespace GymManagmentSystemG01.Repositories.Interfaces
     {   
         Task<Member?> GetMemberWithCurrentOrUpcomingMemberShipAsync(int memberId, DateTime now, CancellationToken ct = default);
 
-
+        Task<String?> GetPhotoAsync(int memberId, CancellationToken ct = default);
     }
 }

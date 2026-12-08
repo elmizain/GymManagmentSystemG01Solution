@@ -10,7 +10,7 @@ namespace GymManagmentSystemG01
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
@@ -30,7 +30,9 @@ namespace GymManagmentSystemG01
             builder.Services.AddScoped<IMemberRepository, MemberRepository>();
             builder.Services.AddScoped<IMemberService, MemberService>();
             builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
-            builder.Services.AddScoped<IMemberShipService, MemberShipService>(); 
+            builder.Services.AddScoped<IMemberShipService, MemberShipService>();
+
+            builder.Services.AddScoped<IAttachmentService, AttachmentService>();
             builder.Services.AddAutoMapper(opt =>
             {
                 opt.AddProfile(new MappingProfile());
@@ -38,6 +40,7 @@ namespace GymManagmentSystemG01
 
 
             var app = builder.Build();
+            await app.MigrateAndSeedAsync();
 
             // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())

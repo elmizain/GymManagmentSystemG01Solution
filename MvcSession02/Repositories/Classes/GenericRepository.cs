@@ -9,10 +9,10 @@ namespace GymManagmentSystemG01.Repositories.Classes
     public class GenericRepository<TEntity> : IGenericRepository<TEntity> where TEntity : BaseEntity
     {
         protected readonly GymDbContext _dbContext;
-        protected readonly DbSet<TEntity> _Set
+        protected readonly DbSet<TEntity> _Set;
         public GenericRepository(GymDbContext dbContext)
         {
-            _dbContext = _dbContext;
+            _dbContext = dbContext;
             _Set = dbContext.Set<TEntity>();
         }
         public async Task<int> AddAsync(TEntity entity, CancellationToken ct = default)

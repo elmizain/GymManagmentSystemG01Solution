@@ -14,7 +14,7 @@ namespace GymManagmentSystemG01.Controllers
         private readonly IPlanService _planService;
 
         //DI
-        public PlanController(IPlanService planService)
+        public PlanController1(IPlanService planService)
         {
             _planService = planService;
         }

@@ -9,14 +9,17 @@ namespace GymManagmentSystemG01.Controllers
     public class MemberController : Controller
     {
         private readonly IMemberService _memberService;
-        public MemberController(IMemberService memberService)
+        private readonly IAttachmentService _attachmentService;
+
+        public MemberController(IMemberService memberService, IAttachmentService attachmentService)
         {
             _memberService = memberService;
+            _attachmentService = attachmentService;
         }
         public async Task<IActionResult> Index(CancellationToken ct)
         {
-            var members = await _memberService.GetAllMemberAsync(ct)
-            return View(member);
+            var members = await _memberService.GetAllMemberAsync(ct);
+            return View(members);
         }
 
         public async Task<IActionResult> Details(int id, CancellationToken ct)
@@ -39,7 +42,7 @@ namespace GymManagmentSystemG01.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Create(CreateMemberViewModel model, CancellationToken ct)
+        public async Task IActionResult Create(CreateMemberViewModel model, CancellationToken ct)
         {
             if (!ModelState.IsValid) return View(model);
 
@@ -56,9 +59,9 @@ namespace GymManagmentSystemG01.Controllers
         }
 
         [HttpGet]
-        public astnc Task<IActionResult> Edit(int id, CancellationToken ct)
+        public async Task<IActionResult> Edit(int id, CancellationToken ct)
         {
-            var member = await _memberService.GetMemberToUpdateAsyn(IDataTokensMetadata, ct);
+            var member = await _memberService.GetMemberToUpdateAsync(id, ct);
 
             if (member is null)
             {
@@ -112,6 +115,20 @@ namespace GymManagmentSystemG01.Controllers
             else
                 TempData["ErrorMessage"] = "Member can not be deleted.";
             return RedirectToAction(nameof(Index));
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Picture(int id, CancellationToken ct)
+        {
+            var photo = await _memberService.GetMemberPhotoAsync(id, ct);
+            if (string.IsNullOrEmpty(photo)) return NotFound();
+
+            var file = _attachmentService.GetFile(photo, "MemberPictures");
+
+            if (file is null) return NotFound();
+
+            return File(file.Value.Stream, file.Value.ContentType);
+            
         }
     }
 
