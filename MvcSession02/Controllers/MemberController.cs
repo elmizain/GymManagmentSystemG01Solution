@@ -1,15 +1,18 @@
 ﻿using GymManagmentSystemG01.Services.Classes;
 using GymManagmentSystemG01.Services.Interfaces;
 using GymManagmentSystemG01.ViewModels.Members;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore.ValueGeneration.Internal;
 
 namespace GymManagmentSystemG01.Controllers
 {
+    [Authorize]
     public class MemberController : Controller
     {
         private readonly IMemberService _memberService;
         private readonly IAttachmentService _attachmentService;
+        private object _memberservice;
 
         public MemberController(IMemberService memberService, IAttachmentService attachmentService)
         {
@@ -42,7 +45,7 @@ namespace GymManagmentSystemG01.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task IActionResult Create(CreateMemberViewModel model, CancellationToken ct)
+        public async Task <IActionResult> Create(CreateMemberViewModel model, CancellationToken ct)
         {
             if (!ModelState.IsValid) return View(model);
 
@@ -91,6 +94,7 @@ namespace GymManagmentSystemG01.Controllers
         }
 
         [HttpGet]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(int id, CancellationToken ct)
         {
             var member = await _memberservice.GetMemberDetailsAsync(id, ct);

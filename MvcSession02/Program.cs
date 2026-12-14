@@ -1,9 +1,12 @@
 using GymManagmentSystemG01.Contexts;
+using GymManagmentSystemG01.Entities.Identity;
 using GymManagmentSystemG01.Profiles;
 using GymManagmentSystemG01.Repositories.Classes;
 using GymManagmentSystemG01.Repositories.Interfaces;
 using GymManagmentSystemG01.Services.Classes;
 using GymManagmentSystemG01.Services.Interfaces;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace GymManagmentSystemG01
@@ -29,18 +32,41 @@ namespace GymManagmentSystemG01
             builder.Services.AddScoped<IPlanService, PlanService>();
             builder.Services.AddScoped<IMemberRepository, MemberRepository>();
             builder.Services.AddScoped<IMemberService, MemberService>();
+            builder.Services.AddScoped<ITrainerService, TrainerService>();
+
             builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
             builder.Services.AddScoped<IMemberShipService, MemberShipService>();
 
             builder.Services.AddScoped<IAttachmentService, AttachmentService>();
+            builder.Services.AddScoped<IAnalyticsService, AnalyticsService>();
             builder.Services.AddAutoMapper(opt =>
             {
                 opt.AddProfile(new MappingProfile());
             });
 
 
+            builder.Services.AddAutoMapper(config =>
+            {
+                config.AddProfile(new MappingProfiles());
+            });
             var app = builder.Build();
             await app.MigrateAndSeedAsync();
+
+            #region Identity
+            builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
+            {
+                options.User.RequireUniqueEmail = true;
+                options.Password.RequiredLength = 6;
+                options.Lockout.MaxFailedAccessAttempts = 5;
+                options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+            }).AddEntityFrameworkStores<GymDbContext>().AddDefaultTokenProviders();
+
+            builder.Services.ConfigureApplicationCookie(options =>
+            {
+                options.LoginPath = "/Account/Login";
+                options.AccessDeniedPath = "/Account/AccessDenied";
+            });
+            #endregion
 
             // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())
@@ -53,6 +79,7 @@ namespace GymManagmentSystemG01
             app.UseHttpsRedirection();
             app.UseRouting();
 
+            app.UseAuthentication();
             app.UseAuthorization();
 
             app.MapStaticAssets();
