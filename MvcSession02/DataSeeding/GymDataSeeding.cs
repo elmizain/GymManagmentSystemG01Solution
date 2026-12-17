@@ -2,7 +2,7 @@
 using GymManagmentSystemG01.Entities;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json;
-usind.System.Text.Json.Serialization;
+using System.Text.Json.Serialization;
 
 namespace GymManagmentSystemG01.DataSeeding
 {

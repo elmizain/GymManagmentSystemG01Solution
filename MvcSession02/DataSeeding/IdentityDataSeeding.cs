@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Identity;
 
 namespace GymManagmentSystemG01.DataSeeding
 {
-    public string class IdentityDataSeeding
+    public class IdentityDataSeeding
     {
         public static async Task SeedIdentityAsync(RoleManager<IdentityRole> roleManager,UserManager<ApplicationUser> userManager,ILogger logger)
         {

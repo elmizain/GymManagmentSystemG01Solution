@@ -1,5 +1,6 @@
 using GymManagmentSystemG01.Contexts;
 using GymManagmentSystemG01.Entities.Identity;
+using GymManagmentSystemG01.MailHelpers;
 using GymManagmentSystemG01.Profiles;
 using GymManagmentSystemG01.Repositories.Classes;
 using GymManagmentSystemG01.Repositories.Interfaces;
@@ -32,19 +33,21 @@ namespace GymManagmentSystemG01
             builder.Services.AddScoped<IPlanService, PlanService>();
             builder.Services.AddScoped<IMemberRepository, MemberRepository>();
             builder.Services.AddScoped<IMemberService, MemberService>();
-            builder.Services.AddScoped<ITrainerService, TrainerService>();
 
+            builder.Services.AddScoped<ITrainerService, TrainerService>();
             builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
             builder.Services.AddScoped<IMemberShipService, MemberShipService>();
 
             builder.Services.AddScoped<IAttachmentService, AttachmentService>();
             builder.Services.AddScoped<IAnalyticsService, AnalyticsService>();
+            builder.Services.AddScoped<IMailService, MailService>();
+
             builder.Services.AddAutoMapper(opt =>
             {
                 opt.AddProfile(new MappingProfile());
             });
 
-
+            builder.Services.Configure<MailSettings>(builder.Configuration.GetSection("MailSetting"));
             builder.Services.AddAutoMapper(config =>
             {
                 config.AddProfile(new MappingProfiles());
@@ -61,6 +64,10 @@ namespace GymManagmentSystemG01
                 options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
             }).AddEntityFrameworkStores<GymDbContext>().AddDefaultTokenProviders();
 
+            builder.Services.Configure<DataProtectionTokenProviderOptions>(options =>
+            {
+                options.TokenLifespan = TimeSpan.FromHours(2);
+            });
             builder.Services.ConfigureApplicationCookie(options =>
             {
                 options.LoginPath = "/Account/Login";
